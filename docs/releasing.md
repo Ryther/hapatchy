@@ -123,12 +123,18 @@ Run the updater with **Run workflow → dry_run** first. Proposals use
 `automation/ha-baseline/<HA version>` and only one may be open at a time. A branch
 for the candidate without its PR stops the updater for review; merged branches
 are deleted by GitHub's repository setting.
+If the updater reports `Another HA baseline PR is open`, use dry-run to
+identify the current candidate. Review the existing PR and close it if it is
+obsolete before rerunning the updater. Do not merge a superseded baseline just
+to clear the queue.
 
 [Merge HA baseline](https://github.com/Ryther/hapatchy/actions/workflows/merge-ha-baseline.yaml)
 uses trusted `main` code to enable auto-merge only when the proposal is the sole
 unreleased change, no release PR is already open, the allowed diff and exact
 head/base match, and all live required checks pass. It then handles only the
-isolated Release Please patch proposal produced by that update. Other unreleased
+isolated Release Please patch proposal produced by that update. The merged
+update's title may end with GitHub's squash suffix `(#PR_NUMBER)`; the release
+changelog must still identify the exact update commit. Other unreleased
 commits, advisory findings, altered SHAs or missing enforcement require human
 review. Use its dry-run mode before changing coordinator rules. Never broaden
 allowed paths or provenance checks merely to pass a proposal.
@@ -150,8 +156,16 @@ compatible lane for an HA-owned dependency fix. Do not treat an exclusion as
 permanent upstream policy. All ordinary dependency PRs still require manual
 review; workflow image digests are maintained separately.
 
-GitHub schedules can be delayed. Auto-merge starts the existing exact-commit
-release pipeline; it does not bypass tests, Sonar or publication verification.
+The coordinator runs when Tests, Sonar quality, Integration validation, CodeQL
+or Commit messages completes successfully on an updater or release PR from this
+repository. Each invocation checks all current required results; one completed
+workflow does not authorize a merge. It executes trusted default-branch code,
+without executing PR code or consuming run artifacts. Fork runs cannot activate
+this path.
+The hourly schedule remains a recovery path because GitHub schedules can be
+delayed. Manual runs default to dry-run. Auto-merge starts the existing
+exact-commit release pipeline; it does not bypass tests, Sonar or publication
+verification.
 
 <span id="which-workflow-does-what"></span>
 

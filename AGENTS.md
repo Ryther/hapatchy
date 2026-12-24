@@ -364,6 +364,9 @@ other unreleased commits, advisory findings or changed head/base requires manual
 review. Do not broaden the coordinator's allowed files or provenance checks
 merely to make an automation PR green. Run its dry-run mode first, and never
 use its release token while checking out or executing PR code.
+Its `workflow_run` triggers only wake the trusted coordinator after successful
+same-repository PR checks; never use the triggering run's code or artifacts.
+Preserve the scheduled recovery path and manual dry-run mode.
 
 A completion report states the outcome, tests actually run, material limitations
 and commits/artifacts. Fix in-scope security findings before calling them resolved;

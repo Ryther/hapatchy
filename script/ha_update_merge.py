@@ -26,6 +26,7 @@ MANDATORY_CHECKS = frozenset(
 )
 SHA = re.compile(r"[0-9a-f]{40}")
 UPDATE_TITLE = re.compile(r"fix\(compat\): validate Home Assistant ([0-9]+\.[0-9]+\.[0-9]+)")
+MERGED_UPDATE_TITLE = re.compile(UPDATE_TITLE.pattern + r"(?: \(#[1-9][0-9]*\))?")
 UPDATE_BRANCH_PATTERN = re.compile(r"automation/ha-baseline/([0-9]+\.[0-9]+\.[0-9]+)")
 RELEASE_TITLE = re.compile(r"chore\(main\): release ([0-9]+\.[0-9]+\.[0-9]+)")
 
@@ -114,7 +115,7 @@ def eligible_release(repo: RepoSnapshot, pr: PullRequestSnapshot) -> Decision:
         return Decision(False, "Release PR contains changes beyond version and changelog")
     if pr.commits != (pr.title,) or repo.open_release_prs != (pr.number,):
         return Decision(False, "Release PR identity or uniqueness changed")
-    if len(repo.unreleased) != 1 or UPDATE_TITLE.fullmatch(repo.unreleased[0]) is None:
+    if len(repo.unreleased) != 1 or MERGED_UPDATE_TITLE.fullmatch(repo.unreleased[0]) is None:
         return Decision(False, "Main contains unrelated unreleased commits")
     proposed = Version(title.group(1))
     previous = Version(repo.latest_version)

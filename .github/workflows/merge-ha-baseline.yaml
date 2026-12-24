@@ -1,5 +1,11 @@
 name: Guarded HA auto-merge
 on:
+  workflow_run:
+    workflows: [Tests, Sonar quality, Integration validation, CodeQL, Commit messages]
+    types: [completed]
+    branches:
+      - automation/ha-baseline/**
+      - release-please--branches--main--components--hapatchy
   schedule:
     - cron: '11 * * * *'
   workflow_dispatch:
@@ -15,6 +21,11 @@ concurrency:
   cancel-in-progress: false
 jobs:
   coordinate:
+    if: >-
+      ${{ github.event_name != 'workflow_run' ||
+          (github.event.workflow_run.event == 'pull_request' &&
+           github.event.workflow_run.conclusion == 'success' &&
+           github.event.workflow_run.head_repository.full_name == github.repository) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:

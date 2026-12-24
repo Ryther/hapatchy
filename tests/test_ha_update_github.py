@@ -3,14 +3,52 @@
 import base64
 import json
 import sys
+from pathlib import Path
 from subprocess import CompletedProcess
 
 import pytest
+import yaml
 
 from script import ha_update_github as github
 from script.ha_update_merge import MANDATORY_CHECKS, UPDATE_PATHS, PullRequestSnapshot, RepoSnapshot
 
 version_only_release = github.version_only_release
+
+
+def test_coordinator_wakes_after_each_required_workflow():
+    root = Path(__file__).resolve().parents[1]
+    workflow = yaml.load(
+        (root / ".github/workflows/merge-ha-baseline.yaml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    trigger = workflow["on"]["workflow_run"]
+    assert trigger["types"] == ["completed"]
+    assert set(trigger["workflows"]) == {
+        "Tests", "Sonar quality", "Integration validation", "CodeQL", "Commit messages",
+    }
+    assert trigger["branches"] == [
+        "automation/ha-baseline/**", github.RELEASE_BRANCH,
+    ]
+    assert "schedule" in workflow["on"]
+    assert "workflow_dispatch" in workflow["on"]
+
+
+def test_coordinator_keeps_event_data_out_of_trusted_execution():
+    root = Path(__file__).resolve().parents[1]
+    workflow = yaml.load(
+        (root / ".github/workflows/merge-ha-baseline.yaml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    job = workflow["jobs"]["coordinate"]
+    condition = job["if"]
+    assert "github.event_name != 'workflow_run'" in condition
+    assert "github.event.workflow_run.event == 'pull_request'" in condition
+    assert "github.event.workflow_run.conclusion == 'success'" in condition
+    assert "github.event.workflow_run.head_repository.full_name == github.repository" in condition
+    assert job["steps"][0]["with"]["ref"] == "${{ github.sha }}"
+    for step in job["steps"]:
+        assert "github.event.workflow_run" not in json.dumps(step)
+        assert "download-artifact" not in step.get("uses", "")
 
 
 def _release_files():

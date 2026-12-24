@@ -14,12 +14,14 @@ from urllib.parse import quote, urlencode
 
 from script.ha_release_catalog import fetch_pypi_json, latest_pair
 from script.ha_update_merge import (
+    MERGED_UPDATE_TITLE,
     RELEASE_BRANCH,
     RELEASE_PATHS,
     REPOSITORY,
     UPDATE_BRANCH_PATTERN,
     UPDATE_BRANCH_PREFIX,
     UPDATE_PATHS,
+    UPDATE_TITLE,
     PullRequestSnapshot,
     RepoSnapshot,
     eligible_release,
@@ -131,7 +133,7 @@ def _content(path: str, sha: str) -> bytes:
 
 def exact_update(head_sha: str, title: str, base_sha: str) -> bool:
     """Compare the PR with a freshly resolved proposal from the trusted main checkout."""
-    match = re.fullmatch(r"fix\(compat\): validate Home Assistant ([0-9]+\.[0-9]+\.[0-9]+)", title)
+    match = UPDATE_TITLE.fullmatch(title)
     local_sha = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True, timeout=10
     ).stdout.strip()
@@ -217,8 +219,7 @@ def load_pr(number: int, repo: RepoSnapshot) -> PullRequestSnapshot:
     if checks_green and response["head"]["ref"] == RELEASE_BRANCH:
         title = response["title"]
         match = re.fullmatch(r"chore\(main\): release ([0-9]+\.[0-9]+\.[0-9]+)", title)
-        update = re.fullmatch(
-            r"fix\(compat\): validate Home Assistant ([0-9]+\.[0-9]+\.[0-9]+)",
+        update = MERGED_UPDATE_TITLE.fullmatch(
             repo.unreleased[0] if len(repo.unreleased) == 1 else "",
         )
         if match and update and {item["filename"] for item in files} == RELEASE_PATHS:
