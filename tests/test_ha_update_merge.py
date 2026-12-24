@@ -2,6 +2,8 @@
 
 from dataclasses import replace
 
+import pytest
+
 from script import ha_update_merge as merge
 
 
@@ -93,13 +95,19 @@ def test_extra_file_or_failed_required_check_blocks_update():
     assert not merge.eligible_update(_repo(), replace(_update(), exact_update=False)).eligible
 
 
-def test_clean_isolated_release_is_eligible():
+@pytest.mark.parametrize(
+    ("suffix", "eligible"),
+    [("", True), (" (#137)", True), (" (#137) extra", False), (" (#abc)", False)],
+)
+def test_isolated_release_accepts_only_expected_merged_update_titles(
+    suffix: str, eligible: bool
+) -> None:
     repo = replace(
         _repo(),
-        unreleased=("fix(compat): validate Home Assistant 2026.9.4",),
+        unreleased=(f"fix(compat): validate Home Assistant 2026.9.4{suffix}",),
         open_release_prs=(62,),
     )
-    assert merge.eligible_release(repo, _release()).eligible
+    assert merge.eligible_release(repo, _release()).eligible is eligible
 
 
 def test_release_rejects_unrelated_commits_or_non_version_diff():
