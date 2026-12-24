@@ -150,8 +150,16 @@ compatible lane for an HA-owned dependency fix. Do not treat an exclusion as
 permanent upstream policy. All ordinary dependency PRs still require manual
 review; workflow image digests are maintained separately.
 
-GitHub schedules can be delayed. Auto-merge starts the existing exact-commit
-release pipeline; it does not bypass tests, Sonar or publication verification.
+The coordinator runs when Tests, Sonar quality, Integration validation, CodeQL
+or Commit messages completes successfully on an updater or release PR from this
+repository. Each invocation checks all current required results; one completed
+workflow does not authorize a merge. It executes trusted default-branch code,
+without executing PR code or consuming run artifacts. Fork runs cannot activate
+this path.
+The hourly schedule remains a recovery path because GitHub schedules can be
+delayed. Manual runs default to dry-run. Auto-merge starts the existing
+exact-commit release pipeline; it does not bypass tests, Sonar or publication
+verification.
 
 <span id="which-workflow-does-what"></span>
 
