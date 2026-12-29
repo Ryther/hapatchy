@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.4](https://github.com/Ryther/hapatchy/compare/v4.0.3...v4.0.4) (2026-12-29)
+
+
+### Bug Fixes
+
+* **compat:** validate Home Assistant 2026.12.4 ([#155](https://github.com/Ryther/hapatchy/issues/155)) ([34792f8](https://github.com/Ryther/hapatchy/commit/34792f8a166e3780a1c55913f5c98a1e3747c9e6))
+
 ## [4.0.3](https://github.com/Ryther/hapatchy/compare/v4.0.2...v4.0.3) (2026-12-24)
 
 
