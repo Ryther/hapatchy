@@ -51,7 +51,7 @@ hassil==3.13.1
 home-assistant-bluetooth==2.0.0
 home-assistant-frontend==20261125.7
 home-assistant-intents==2026.8.28
-homeassistant==2026.12.3
+homeassistant==2026.12.4
 httpcore2==2.14.0
 httpx2==2.14.0
 icmplib==3.0.4
